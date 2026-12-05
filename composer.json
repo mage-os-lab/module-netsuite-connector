@@ -59,5 +59,10 @@
     },
     "scripts": {
         "phpcs": "phpcs --standard=Magento2"
+    },
+    "config": {
+        "allow-plugins": {
+            "magento/composer-dependency-version-audit-plugin": false
+        }
     }
 }
