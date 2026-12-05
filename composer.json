@@ -21,6 +21,12 @@
         "myclabs/php-enum": "^1.8",
         "ryanwinchester/netsuite-php": "^2024.2"
     },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://mirror.mage-os.org/"
+        }
+    ],
     "replace": {
         "paragonie/random_compat": "*"
     },
