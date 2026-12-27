@@ -107,13 +107,7 @@ $payment
 );
 $order->save();
 
-$carrierFactory = $objectManager->create('\Magento\Shipping\Model\CarrierFactory');
-$magentoShippingMethodCode = 'flatrate_flatrate';
-$carrierCode = explode('_', $magentoShippingMethodCode);
-$carrier = $carrierFactory->get($carrierCode[0]);
-$order->setShippingMethod($magentoShippingMethodCode);
-$order->setShippingDescription(
-trim($carrier->getConfigData('title') . ' - ' . $carrier->getConfigData('name'), ' -')
-);
+$order->setShippingMethod('flatrate_flatrate');
+$order->setShippingDescription('Flat Rate - Fixed');
 
 $order->save();
