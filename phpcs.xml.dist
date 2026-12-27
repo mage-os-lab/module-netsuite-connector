@@ -11,5 +11,24 @@
     <arg name="extensions" value="php,phtml,xml"/>
     <arg value="sp"/>
 
+    <!--
+        Errors fail the build, warnings are only reported. Almost all warnings are missing or incomplete docblocks
+        in code that predates this repository. The setting is here because the check-extension workflow runs a bare
+        vendor/bin/phpcs.
+    -->
+    <config name="ignore_warnings_on_exit" value="1"/>
+
     <rule ref="Magento2"/>
+
+    <!-- Small test doubles stay in the file of the only test that uses them. -->
+    <rule ref="PSR1.Classes.ClassDeclaration.MultipleClasses">
+        <exclude-pattern>*/Test/*</exclude-pattern>
+    </rule>
+
+    <!-- These tests copy NetSuite SDK object graphs. The Magento serializers support only scalars and arrays. -->
+    <rule ref="Magento2.Security.InsecureFunction">
+        <exclude-pattern>*/Test/Integration/Core/Contract/RecordedResponseTest.php</exclude-pattern>
+        <exclude-pattern>*/Test/Integration/Core/Helper/RequestSnapshot.php</exclude-pattern>
+        <exclude-pattern>*/Test/Unit/Core/Helper/RequestSnapshotTest.php</exclude-pattern>
+    </rule>
 </ruleset>
