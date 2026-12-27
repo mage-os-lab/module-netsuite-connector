@@ -19,12 +19,12 @@
 namespace MageOS\NetSuiteConnector\Test\Unit\Order\Plugin;
 
 use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
-use Magento\Sales\Api\Data\OrderExtension;
 use Magento\Sales\Api\Data\OrderSearchResultInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Model\Order;
 use MageOS\NetSuiteConnector\Order\Plugin\AfterOrderRepositoryGet;
 use MageOS\NetSuiteConnector\Order\Plugin\BeforeOrderRepositorySave;
+use MageOS\NetSuiteConnector\Test\Unit\Core\Fake\SalesExtensionAttributes;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
@@ -77,7 +77,7 @@ class AfterOrderRepositoryGetTest extends TestCase
     {
         /** @var Order $order */
         $order = (new ObjectManager($this))->getObject(Order::class);
-        $order->setExtensionAttributes(new OrderExtension());
+        $order->setData(Order::EXTENSION_ATTRIBUTES_KEY, new SalesExtensionAttributes());
         $order->setData('netsuite_internal_id', '24769243');
         $order->setData('netsuite_last_import_date', '2026-10-13 19:00:00');
 

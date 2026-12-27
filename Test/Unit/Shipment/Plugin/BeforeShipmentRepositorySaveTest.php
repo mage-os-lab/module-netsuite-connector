@@ -19,10 +19,10 @@
 namespace MageOS\NetSuiteConnector\Test\Unit\Shipment\Plugin;
 
 use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
-use Magento\Sales\Api\Data\ShipmentExtension;
 use Magento\Sales\Api\ShipmentRepositoryInterface;
 use Magento\Sales\Model\Order\Shipment;
 use MageOS\NetSuiteConnector\Shipment\Plugin\BeforeShipmentRepositorySave;
+use MageOS\NetSuiteConnector\Test\Unit\Core\Fake\SalesExtensionAttributes;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
@@ -62,7 +62,7 @@ class BeforeShipmentRepositorySaveTest extends TestCase
     {
         /** @var Shipment $shipment */
         $shipment = (new ObjectManager($this))->getObject(Shipment::class);
-        $shipment->setExtensionAttributes(new ShipmentExtension());
+        $shipment->setData(Shipment::EXTENSION_ATTRIBUTES_KEY, new SalesExtensionAttributes());
 
         return $shipment;
     }

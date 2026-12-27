@@ -32,6 +32,6 @@ class ConvertDate
      */
     public static function fromNetSuiteToSql(string $netsuiteDateString)// phpcs:ignore
     {
-        return date('Y-m-d H:i:s', strtotime($netsuiteDateString));
+        return date('Y-m-d H:i:s', strtotime(trim($netsuiteDateString)));
     }
 }

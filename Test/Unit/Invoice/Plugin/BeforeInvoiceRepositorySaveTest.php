@@ -19,10 +19,10 @@
 namespace MageOS\NetSuiteConnector\Test\Unit\Invoice\Plugin;
 
 use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
-use Magento\Sales\Api\Data\InvoiceExtension;
 use Magento\Sales\Api\InvoiceRepositoryInterface;
 use Magento\Sales\Model\Order\Invoice;
 use MageOS\NetSuiteConnector\Invoice\Plugin\BeforeInvoiceRepositorySave;
+use MageOS\NetSuiteConnector\Test\Unit\Core\Fake\SalesExtensionAttributes;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
@@ -58,7 +58,7 @@ class BeforeInvoiceRepositorySaveTest extends TestCase
     {
         /** @var Invoice $invoice */
         $invoice = (new ObjectManager($this))->getObject(Invoice::class);
-        $invoice->setExtensionAttributes(new InvoiceExtension());
+        $invoice->setData(Invoice::EXTENSION_ATTRIBUTES_KEY, new SalesExtensionAttributes());
 
         return $invoice;
     }

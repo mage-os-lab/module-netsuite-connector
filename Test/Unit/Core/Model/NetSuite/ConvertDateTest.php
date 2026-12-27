@@ -178,6 +178,7 @@ class ConvertDateTest extends TestCase
     {
         return [
             'empty string' => [''],
+            'whitespace only' => ['   '],
             'plain text' => ['not-a-date'],
             'single zero' => ['0'],
             'the word null' => ['null'],
@@ -196,20 +197,6 @@ class ConvertDateTest extends TestCase
         $this->expectException(\TypeError::class);
         /** @phpstan-ignore-next-line argument.type */
         ConvertDate::fromNetSuiteToSql(null);
-    }
-
-    /**
-     * A whitespace only timestamp is silently accepted and resolves to the current time
-     * rather than failing, which stamps a record as freshly modified
-     */
-    public function testItSilentlyTreatsWhitespaceOnlyInputAsTheCurrentTime(): void
-    {
-        $before = time();
-        $converted = ConvertDate::fromNetSuiteToSql('   ');
-        $after = time();
-
-        $this->assertGreaterThanOrEqual($before, strtotime($converted));
-        $this->assertLessThanOrEqual($after, strtotime($converted));
     }
 
     /**

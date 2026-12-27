@@ -67,7 +67,7 @@ class FromJSON
                 // stays. The error suppression is a stopgap: PHP 9 turns this into an Error and the
                 // unknown fields must move to a container this package declares before then.
                 if (!is_array($fldValue)) {
-                    // phpcs:ignore Magento2.Functions.DiscouragedFunction
+                    // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged
                     @$object->$fldName = $fldValue;
                 }
                 continue;
