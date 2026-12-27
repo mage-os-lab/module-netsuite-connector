@@ -19,9 +19,9 @@
 
 namespace MageOS\NetSuiteConnector\Inventory\Plugin;
 
-use Magento\InventorySales\Model\PlaceReservationsForSalesEvent;
 use Magento\InventorySalesApi\Api\Data\SalesChannelInterface;
 use Magento\InventorySalesApi\Api\Data\SalesEventInterface;
+use Magento\InventorySalesApi\Api\PlaceReservationsForSalesEventInterface;
 use MageOS\NetSuiteConnector\Order\Model\ConfigProvider\Permissions;
 
 /**
@@ -52,7 +52,7 @@ class DisableReservation
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function aroundExecute(
-        PlaceReservationsForSalesEvent $subject,
+        PlaceReservationsForSalesEventInterface $subject,
         \Closure $proceed,
         array $items,
         SalesChannelInterface $salesChannel,
