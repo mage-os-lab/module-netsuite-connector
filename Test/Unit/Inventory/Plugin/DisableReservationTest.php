@@ -19,9 +19,9 @@
 namespace MageOS\NetSuiteConnector\Test\Unit\Inventory\Plugin;
 
 use Magento\Framework\Exception\NoSuchEntityException;
-use Magento\InventorySales\Model\PlaceReservationsForSalesEvent;
 use Magento\InventorySalesApi\Api\Data\SalesChannelInterface;
 use Magento\InventorySalesApi\Api\Data\SalesEventInterface;
+use Magento\InventorySalesApi\Api\PlaceReservationsForSalesEventInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Model\Order;
 use MageOS\NetSuiteConnector\Core\Model\Config\ConnectorConfig;
@@ -143,7 +143,7 @@ class DisableReservationTest extends TestCase
         $proceed = static fn (array $items, SalesChannelInterface $salesChannel, SalesEventInterface $event) => 'proceeded';
 
         return $plugin->aroundExecute(
-            $this->createStub(PlaceReservationsForSalesEvent::class),
+            $this->createStub(PlaceReservationsForSalesEventInterface::class),
             $proceed,
             [],
             $this->createStub(SalesChannelInterface::class),
