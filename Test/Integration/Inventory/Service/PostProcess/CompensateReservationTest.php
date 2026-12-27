@@ -3,6 +3,11 @@
 namespace MageOS\NetSuiteConnector\Test\Integration\Inventory\Service\PostProcess;
 
 use Magento\Framework\App\ResourceConnection;
+use Magento\InventorySalesApi\Api\Data\ItemToSellInterface;
+use Magento\InventorySalesApi\Api\Data\SalesChannelInterface;
+use Magento\InventorySalesApi\Api\Data\SalesEventExtensionFactory;
+use Magento\InventorySalesApi\Api\Data\SalesEventInterface;
+use Magento\InventorySalesApi\Api\PlaceReservationsForSalesEventInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\TestFramework\Helper\Bootstrap;
 use MageOS\NetSuiteConnector\Core\Enum\Message\Status;
@@ -48,6 +53,7 @@ class CompensateReservationTest extends \PHPUnit\Framework\TestCase
     public function testDoneTwiceCompensatesExactlyOnce(): void
     {
         $order = $this->getOrder();
+        $this->reserveStock($order);
         $service = $this->objectManager->create(CompensateReservation::class);
 
         $service->process($this->getMessage($order), Status::DONE());
@@ -83,6 +89,7 @@ class CompensateReservationTest extends \PHPUnit\Framework\TestCase
     public function testErrorThenDoneCompensatesExactlyOnce(): void
     {
         $order = $this->getOrder();
+        $this->reserveStock($order);
         $service = $this->objectManager->create(CompensateReservation::class);
 
         $service->process($this->getMessage($order), Status::ERROR());
@@ -97,6 +104,39 @@ class CompensateReservationTest extends \PHPUnit\Framework\TestCase
         $order->loadByIncrementId('100000001');
 
         return $order;
+    }
+
+    /**
+     * Reserve the stock of the order like checkout does. The order fixture is saved without a reservation, and
+     * Mage-OS 4 drops a compensation that exceeds what the order reserved.
+     */
+    private function reserveStock(\Magento\Sales\Api\Data\OrderInterface $order): void
+    {
+        $items = [];
+        foreach ($order->getItems() as $item) {
+            $items[] = $this->objectManager->create(ItemToSellInterface::class, [
+                'sku' => $item->getSku(),
+                'qty' => -(float)$item->getQtyOrdered(),
+            ]);
+        }
+
+        $salesChannel = $this->objectManager->create(SalesChannelInterface::class, [
+            'data' => [
+                'type' => SalesChannelInterface::TYPE_WEBSITE,
+                'code' => $order->getStore()->getWebsite()->getCode(),
+            ],
+        ]);
+        $salesEvent = $this->objectManager->create(SalesEventInterface::class, [
+            'type' => SalesEventInterface::EVENT_ORDER_PLACED,
+            'objectType' => SalesEventInterface::OBJECT_TYPE_ORDER,
+            'objectId' => (string)$order->getEntityId(),
+        ]);
+        $salesEvent->setExtensionAttributes($this->objectManager->get(SalesEventExtensionFactory::class)->create([
+            'data' => ['objectIncrementId' => (string)$order->getIncrementId()],
+        ]));
+
+        $this->objectManager->get(PlaceReservationsForSalesEventInterface::class)
+            ->execute($items, $salesChannel, $salesEvent);
     }
 
     private function getMessage(\Magento\Sales\Api\Data\OrderInterface $order): MonitorItem
