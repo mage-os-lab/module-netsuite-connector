@@ -19,12 +19,12 @@
 namespace MageOS\NetSuiteConnector\Test\Unit\Shipment\Plugin;
 
 use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
-use Magento\Sales\Api\Data\ShipmentExtension;
 use Magento\Sales\Api\Data\ShipmentSearchResultInterface;
 use Magento\Sales\Api\ShipmentRepositoryInterface;
 use Magento\Sales\Model\Order\Shipment;
 use MageOS\NetSuiteConnector\Shipment\Plugin\AfterShipmentRepositoryGet;
 use MageOS\NetSuiteConnector\Shipment\Plugin\BeforeShipmentRepositorySave;
+use MageOS\NetSuiteConnector\Test\Unit\Core\Fake\SalesExtensionAttributes;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
@@ -77,7 +77,7 @@ class AfterShipmentRepositoryGetTest extends TestCase
     {
         /** @var Shipment $shipment */
         $shipment = (new ObjectManager($this))->getObject(Shipment::class);
-        $shipment->setExtensionAttributes(new ShipmentExtension());
+        $shipment->setData(Shipment::EXTENSION_ATTRIBUTES_KEY, new SalesExtensionAttributes());
         $shipment->setData('netsuite_internal_id', '24769243');
         $shipment->setData('netsuite_last_import_date', '2026-10-13 19:00:00');
 

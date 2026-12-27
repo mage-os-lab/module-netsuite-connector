@@ -19,10 +19,10 @@
 namespace MageOS\NetSuiteConnector\Test\Unit\Order\Plugin;
 
 use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
-use Magento\Sales\Api\Data\OrderExtension;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Model\Order;
 use MageOS\NetSuiteConnector\Order\Plugin\BeforeOrderRepositorySave;
+use MageOS\NetSuiteConnector\Test\Unit\Core\Fake\SalesExtensionAttributes;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
@@ -62,7 +62,7 @@ class BeforeOrderRepositorySaveTest extends TestCase
     {
         /** @var Order $order */
         $order = (new ObjectManager($this))->getObject(Order::class);
-        $order->setExtensionAttributes(new OrderExtension());
+        $order->setData(Order::EXTENSION_ATTRIBUTES_KEY, new SalesExtensionAttributes());
 
         return $order;
     }
