@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  compute_matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: graycoreio/github-actions-magento2/supported-version@v10.0.0
+        id: supported-version
+        with:
+          project: ecosystem
+      # Magento 2.4.7 ships PHPUnit 9.6, which does not read the PHP attributes that the tests use.
+      - id: matrix
+        env:
+          MATRIX: ${{ steps.supported-version.outputs.matrix }}
+        run: |
+          echo "matrix=$(jq -c \
+            '.magento |= map(select(contains(":2.4.7") | not)) | .include |= map(select(.version | startswith("2.4.7") | not))' \
+            <<< "$MATRIX")" >> "$GITHUB_OUTPUT"
+      - env:
+          MATRIX: ${{ steps.matrix.outputs.matrix }}
+        run: echo "$MATRIX"
+  check-extension:
+    needs: compute_matrix
+    uses: graycoreio/github-actions-magento2/.github/workflows/check-extension.yaml@v10.0.0
+    with:
+      matrix: ${{ needs.compute_matrix.outputs.matrix }}
+      # The integration test framework of Magento 2.4.8 fails on a missing cache tag file with 1.4.9.
+      # Remove the exclusion after https://github.com/colinmollenhour/Cm_Cache_Backend_File/issues/43 is fixed.
+      extra_requirements: |
+        colinmollenhour/cache-backend-file:!=1.4.9
