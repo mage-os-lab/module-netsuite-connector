@@ -26,6 +26,7 @@ use NetSuite\Classes\RecordRef;
 use NetSuite\Classes\SalesOrder;
 use NetSuite\Classes\SalesOrderItem;
 use NetSuite\Classes\SalesOrderItemList;
+use MageOS\NetSuiteConnector\Core\Exception\SkipRecordException;
 use MageOS\NetSuiteConnector\Test\Integration\Core\Fixtures\Locator;
 
 /**
@@ -103,5 +104,20 @@ class OrderTest extends \PHPUnit\Framework\TestCase
 
         $this->assertEquals(1, $firstItem->getQtyInvoiced());
         $this->assertEquals(1, $firstItem->getQtyShipped());
+    }
+
+    /**
+     * NetSuite sends sales orders of other sales channels too. The queue drops a skipped record without a retry.
+     */
+    public function testASalesOrderWithoutAMagentoOrderIsSkipped(): void
+    {
+        $salesOrder = new SalesOrder();
+        $salesOrder->internalId = 999999;
+
+        $this->expectException(SkipRecordException::class);
+
+        Bootstrap::getObjectManager()
+            ->create(\MageOS\NetSuiteConnector\Order\Model\Process\Import\Order::class)
+            ->process($salesOrder);
     }
 }

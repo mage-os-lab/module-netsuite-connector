@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace MageOS\NetSuiteConnector\Order\Model\Process\Import;
 
+use MageOS\NetSuiteConnector\Core\Exception\SkipRecordException;
 use MageOS\NetSuiteConnector\Core\Model\Process\Import\AbstractImportProcessor;
 use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
 use NetSuite\Classes\Record;
@@ -177,6 +178,9 @@ class Order extends AbstractImportProcessor
     public function process(Record $salesOrder)
     {
         $magentoOrder = $this->orderRegistry->getOrderByNetSuiteId($salesOrder->internalId);
+        if (!$magentoOrder) {
+            throw new SkipRecordException("Sales order {$salesOrder->internalId} has no matching Magento order");
+        }
 
         $magentoOrderState = $this->transform->netsuiteStatusToMagentoOrderState($salesOrder->status);
         $magentoOrder->setState($magentoOrderState);
