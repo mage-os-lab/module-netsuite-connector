@@ -55,9 +55,6 @@
             "url": "https://mirror.mage-os.org/"
         }
     ],
-    "replace": {
-        "paragonie/random_compat": "*"
-    },
     "conflict": {
         "rocketweb/netsuite-connector": "*",
         "rocketweb/netsuite-connector-customer": "*",
