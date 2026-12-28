@@ -169,7 +169,7 @@ class Cashsale extends AbstractImportProcessor
         $netsuiteUpdateDatetime = \MageOS\NetSuiteConnector\Core\Model\NetSuite\ConvertDate::fromNetSuiteToSql(
             $record->lastModifiedDate
         );
-        if (strtotime($invoice->getData('netsuite_last_import_date')) > strtotime($netsuiteUpdateDatetime)) {
+        if (strtotime((string)$invoice->getData('netsuite_last_import_date')) > strtotime($netsuiteUpdateDatetime)) {
             return true;
         } else {
             return false;

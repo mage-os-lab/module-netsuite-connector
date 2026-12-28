@@ -59,9 +59,12 @@ class AddNetSuiteInternalIdAttributePatch implements DataPatchInterface
      */
     public function apply(): void
     {
-        $this->moduleDataSetup->startSetup();
-
         $eavSetup = $this->eavSetupFactory->create(['setup' => $this->moduleDataSetup]);
+        if ($eavSetup->getAttributeId(Product::ENTITY, 'netsuite_internal_id')) {
+            return;
+        }
+
+        $this->moduleDataSetup->startSetup();
 
         $eavSetup->addAttribute(
             Product::ENTITY,

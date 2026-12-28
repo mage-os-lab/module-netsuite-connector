@@ -162,7 +162,7 @@ class Shipment extends AbstractImportProcessor
         $netsuiteUpdateDatetime = \MageOS\NetSuiteConnector\Core\Model\NetSuite\ConvertDate::fromNetSuiteToSql(
             $record->lastModifiedDate
         );
-        if (strtotime($shipment->getData('netsuite_last_import_date')) > strtotime($netsuiteUpdateDatetime)) {
+        if (strtotime((string)$shipment->getData('netsuite_last_import_date')) > strtotime($netsuiteUpdateDatetime)) {
             return true;
         }
 

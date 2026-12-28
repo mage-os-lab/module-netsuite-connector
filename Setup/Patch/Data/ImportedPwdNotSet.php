@@ -64,9 +64,12 @@ class ImportedPwdNotSet implements \Magento\Framework\Setup\Patch\DataPatchInter
 
     public function apply()
     {
-        $this->moduleDataSetup->startSetup();
-
         $customerSetup = $this->customerSetupFactory->create(['setup' => $this->moduleDataSetup]);
+        if ($customerSetup->getAttributeId(\Magento\Customer\Model\Customer::ENTITY, 'imported_pwd_not_set')) {
+            return;
+        }
+
+        $this->moduleDataSetup->startSetup();
 
         $customerSetup->addAttribute(
             \Magento\Customer\Model\Customer::ENTITY,
