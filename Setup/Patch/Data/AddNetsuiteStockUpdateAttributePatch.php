@@ -47,9 +47,13 @@ class AddNetsuiteStockUpdateAttributePatch implements DataPatchInterface
      */
     public function apply(): void
     {
+        $eavSetup = $this->eavSetupFactory->create(['setup' => $this->moduleDataSetup]);
+        if ($eavSetup->getAttributeId(Product::ENTITY, 'last_netsuite_stock_update')) {
+            return;
+        }
+
         $this->moduleDataSetup->startSetup();
 
-        $eavSetup = $this->eavSetupFactory->create(['setup' => $this->moduleDataSetup]);
         $eavSetup->addAttribute(
             Product::ENTITY,
             'last_netsuite_stock_update',

@@ -35,7 +35,7 @@ class MarkExistingOrdersReservationCompensated implements \Magento\Framework\Set
         $connection->update(
             $table,
             ['netsuite_reservation_compensated' => 1],
-            ['netsuite_internal_id IS NOT NULL']
+            ['netsuite_internal_id > 0']
         );
 
         $this->moduleDataSetup->endSetup();
