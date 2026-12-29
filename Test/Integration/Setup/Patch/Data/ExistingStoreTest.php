@@ -113,6 +113,34 @@ class ExistingStoreTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
+     * Other systems read changed orders by their update date
+     *
+     * @magentoDataFixture Magento/Sales/_files/order.php
+     */
+    public function testTheUpdateDateOfAnOrderDoesNotChange(): void
+    {
+        $resource = Bootstrap::getObjectManager()->get(ResourceConnection::class);
+        $connection = $resource->getConnection();
+        $table = $resource->getTableName('sales_order');
+        $orderId = (int)$connection->fetchOne($connection->select()->from($table, ['MAX(entity_id)']));
+        $connection->update(
+            $table,
+            [
+                'netsuite_internal_id' => 24769243,
+                'netsuite_reservation_compensated' => null,
+                'updated_at' => '2020-05-06 07:08:09',
+            ],
+            ['entity_id = ?' => $orderId]
+        );
+
+        Bootstrap::getObjectManager()->create(MarkExistingOrdersReservationCompensated::class)->apply();
+
+        $order = $connection->fetchRow($connection->select()->from($table)->where('entity_id = ?', $orderId));
+        $this->assertSame(1, (int)$order['netsuite_reservation_compensated']);
+        $this->assertSame('2020-05-06 07:08:09', $order['updated_at']);
+    }
+
+    /**
      * Create a setup object with an empty attribute cache
      *
      * @return EavSetup
